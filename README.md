@@ -48,7 +48,7 @@ Toutes les commandes se tapent dans le terminal, l’une après l’autre.
 **1. Récupérer le code et entrer dans le dossier**
 
 ```bash
-git clone <adresse du dépôt GitHub>
+git clone https://github.com/dinawo/cyclofix.git
 cd cyclofix
 ```
 
