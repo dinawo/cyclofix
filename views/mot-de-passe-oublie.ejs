@@ -1,0 +1,18 @@
+<%- include('partials/header') %>
+<h1>Mot de passe oublié</h1>
+<ol class="steps">
+  <li>Donnez votre email ci-dessous : le site crée un code à 6 chiffres.</li>
+  <li>Appelez-nous au <strong><%= phone %></strong> : nous vous lisons le code.</li>
+  <li>Tapez le code et choisissez un nouveau mot de passe.</li>
+</ol>
+<% if (error) { %><p class="alert error" role="alert"><%= error %></p><% } %>
+<form method="post" action="/mot-de-passe-oublie" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="email" required value="<%= email %>">
+
+  <button type="submit">Créer un code</button>
+</form>
+<p><a href="/mot-de-passe-oublie/code">J’ai déjà un code</a> · <a href="/connexion">Retour à la connexion</a></p>
+<%- include('partials/footer') %>

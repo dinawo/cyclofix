@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+<h1>Saisir le code</h1>
+<% if (notice) { %><p class="alert success" role="status"><%= notice %></p><% } %>
+<p>Le code est valable 15 minutes et ne sert qu’une fois.</p>
+<% if (Object.keys(errors).length > 0) { %>
+  <p class="alert error" role="alert">Le mot de passe n’a pas été changé. Corrigez les champs signalés.</p>
+<% } %>
+<form method="post" action="/mot-de-passe-oublie/code" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="email" required value="<%= email %>">
+
+  <label for="code">Code à 6 chiffres</label>
+  <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required maxlength="10">
+  <% if (errors.code) { %><p class="field-error"><%= errors.code %></p><% } %>
+
+  <label for="newPassword">Nouveau mot de passe</label>
+  <p class="hint">Au moins 10 caractères, dont au moins un chiffre.</p>
+  <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+  <% if (errors.newPassword) { %><p class="field-error"><%= errors.newPassword %></p><% } %>
+
+  <label for="newPasswordConfirm">Nouveau mot de passe, une seconde fois</label>
+  <input id="newPasswordConfirm" name="newPasswordConfirm" type="password" autocomplete="new-password" required maxlength="128">
+  <% if (errors.newPasswordConfirm) { %><p class="field-error"><%= errors.newPasswordConfirm %></p><% } %>
+
+  <button type="submit">Changer mon mot de passe</button>
+</form>
+<p><a href="/mot-de-passe-oublie">Demander un nouveau code</a></p>
+<%- include('partials/footer') %>

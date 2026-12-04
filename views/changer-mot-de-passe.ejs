@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<h1>Changer mon mot de passe</h1>
+<p>Après le changement, vos autres appareils seront déconnectés. Celui-ci reste connecté.</p>
+<% if (Object.keys(errors).length > 0) { %>
+  <p class="alert error" role="alert">Le mot de passe n’a pas été changé. Corrigez les champs signalés.</p>
+<% } %>
+<form method="post" action="/mon-compte/mot-de-passe" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+
+  <label for="currentPassword">Mot de passe actuel</label>
+  <input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required>
+  <% if (errors.currentPassword) { %><p class="field-error"><%= errors.currentPassword %></p><% } %>
+
+  <label for="newPassword">Nouveau mot de passe</label>
+  <p class="hint">Au moins 10 caractères, dont au moins un chiffre.</p>
+  <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+  <% if (errors.newPassword) { %><p class="field-error"><%= errors.newPassword %></p><% } %>
+
+  <label for="newPasswordConfirm">Nouveau mot de passe, une seconde fois</label>
+  <input id="newPasswordConfirm" name="newPasswordConfirm" type="password" autocomplete="new-password" required maxlength="128">
+  <% if (errors.newPasswordConfirm) { %><p class="field-error"><%= errors.newPasswordConfirm %></p><% } %>
+
+  <button type="submit">Changer mon mot de passe</button>
+</form>
+<p><a href="/mon-compte">Retour à mon compte</a></p>
+<%- include('partials/footer') %>

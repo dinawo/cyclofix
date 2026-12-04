@@ -1,0 +1,33 @@
+<%- include('partials/header') %>
+<h1>Créer un compte</h1>
+<% if (Object.keys(errors).length > 0) { %>
+  <p class="alert error" role="alert">Le compte n’a pas été créé. Corrigez les champs signalés, puis retapez votre mot de passe.</p>
+<% } %>
+<form method="post" action="/inscription" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+
+  <label for="firstName">Prénom</label>
+  <input id="firstName" name="firstName" type="text" autocomplete="given-name" required maxlength="100" value="<%= values.firstName || '' %>">
+  <% if (errors.firstName) { %><p class="field-error"><%= errors.firstName %></p><% } %>
+
+  <label for="lastName">Nom</label>
+  <input id="lastName" name="lastName" type="text" autocomplete="family-name" required maxlength="100" value="<%= values.lastName || '' %>">
+  <% if (errors.lastName) { %><p class="field-error"><%= errors.lastName %></p><% } %>
+
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" value="<%= values.email || '' %>">
+  <% if (errors.email) { %><p class="field-error"><%= errors.email %></p><% } %>
+
+  <label for="password">Mot de passe</label>
+  <p class="hint">Au moins 10 caractères, dont au moins un chiffre.</p>
+  <input id="password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+  <% if (errors.password) { %><p class="field-error"><%= errors.password %></p><% } %>
+
+  <label for="passwordConfirm">Mot de passe, une seconde fois</label>
+  <input id="passwordConfirm" name="passwordConfirm" type="password" autocomplete="new-password" required maxlength="128">
+  <% if (errors.passwordConfirm) { %><p class="field-error"><%= errors.passwordConfirm %></p><% } %>
+
+  <button type="submit">Créer mon compte</button>
+</form>
+<p>Déjà un compte ? <a href="/connexion">Se connecter</a></p>
+<%- include('partials/footer') %>

@@ -1,0 +1,17 @@
+<%- include('partials/header') %>
+<h1>Mon compte</h1>
+<% if (notice) { %><p class="alert success" role="status"><%= notice %></p><% } %>
+<dl class="profile">
+  <dt>Prénom et nom</dt>
+  <dd><%= currentUser.first_name %> <%= currentUser.last_name %></dd>
+  <dt>Email</dt>
+  <dd><%= currentUser.email %></dd>
+  <dt>Client depuis le</dt>
+  <dd><%= createdAt %></dd>
+</dl>
+<p><a href="/mon-compte/mot-de-passe">Changer mon mot de passe</a></p>
+<form method="post" action="/deconnexion">
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <button type="submit" class="logout">Se déconnecter</button>
+</form>
+<%- include('partials/footer') %>
