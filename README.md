@@ -273,6 +273,9 @@ Le plus simple et le plus sûr à chaque fois.
   Le client redemande alors un code. Ce refus ressemble aux autres : « Code incorrect ou expiré ».
 - **Le nouveau mot de passe est vérifié avant le code.** Un mot de passe trop court ne coûte pas un essai
   et ne consomme pas le code.
+- **Redemander un code remplace toujours l’ancien** (Q17), même si la demande vient de quelqu’un d’autre
+  que le client. Une personne qui connaît l’email d’un client peut donc le gêner en redemandant des codes ;
+  la limite de tentatives par adresse IP freine cet abus. Limite connue, à revoir à l’arrivée des emails.
 - **Le code est rangé lisible dans la base**, puisque Karim doit le lire. Il vit 15 minutes, ne sert qu’une
   fois et il est supprimé dès qu’il a servi, qu’il a expiré ou qu’il a été trop essayé.
 - **L’outil de Karim répond « aucun code valable »** pour un email sans compte comme pour un compte sans code :

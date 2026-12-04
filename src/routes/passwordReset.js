@@ -2,6 +2,8 @@ const express = require('express');
 const users = require('../services/users');
 const passwords = require('../services/passwords');
 const resetCodes = require('../services/resetCodes');
+const sessions = require('../services/sessions');
+const config = require('../config');
 const messages = require('../messages');
 const { resetRequestLimiter, resetConfirmLimiter } = require('../middleware/rateLimit');
 
@@ -71,7 +73,10 @@ router.post('/mot-de-passe-oublie/code', resetConfirmLimiter, async (req, res) =
   }
 
   // Q19 : pas de connexion automatique, retour à la page de connexion.
-  delete req.session.resetEmail;
+  // La session de ce navigateur est détruite elle aussi : si le client était connecté ici,
+  // elle ne doit pas être réenregistrée après la fermeture de toutes ses connexions.
+  await sessions.destroy(req);
+  res.clearCookie(config.sessionCookieName);
   res.redirect('/connexion?message=mot-de-passe-change');
 });
 

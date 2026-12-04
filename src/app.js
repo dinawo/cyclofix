@@ -39,6 +39,17 @@ app.use('/api', require('./routes/api'));
 // Pages : formulaires HTML classiques.
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 
+// PostgreSQL refuse le caractère nul dans un texte : on l'écarte ici plutôt que de planter plus loin.
+app.use((req, res, next) => {
+  const values = Object.values(req.body || {}).flat();
+  if (values.some((value) => typeof value === 'string' && value.includes('\0'))) {
+    const err = new Error('Caractère nul dans un champ');
+    err.status = 400;
+    return next(err);
+  }
+  next();
+});
+
 // Q11 : les connexions en cours sont rangées dans PostgreSQL et survivent à un redémarrage.
 app.use(
   session({
@@ -78,10 +89,19 @@ app.use((req, res) => {
 
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
-  console.error(err);
   if (res.headersSent) return;
   res.locals.currentUser = res.locals.currentUser || null;
   res.locals.csrfToken = res.locals.csrfToken || (() => '');
+
+  // Requête mal formée (corps trop gros, illisible...) : la faute n'est pas côté serveur.
+  if (err.status >= 400 && err.status < 500) {
+    return res.status(err.status).render('erreur', {
+      title: 'Demande refusée',
+      message: 'Le serveur n’a pas pu lire cette demande. Revenez à la page précédente et réessayez.',
+    });
+  }
+
+  console.error(err);
   res.status(500).render('erreur', {
     title: 'Erreur',
     message: 'Une erreur est survenue de notre côté. Réessayez dans un instant.',

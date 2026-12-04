@@ -319,7 +319,27 @@ test('mot de passe oublié : un nouveau mot de passe trop faible ne consomme pas
   assert.equal((await resetWithCode(browser(), { code })).status, 302);
 });
 
+test('mot de passe oublié : un client connecté qui passe par le code est déconnecté aussi (Q19)', async () => {
+  const agent = browser();
+  await signUp(agent);
+  await requestCode(agent);
+  const { code } = (await comptoirCode(PAUL.email)).body;
+
+  assert.equal((await resetWithCode(agent, { code })).status, 302);
+  assert.equal((await agent.get('/mon-compte')).status, 302);
+  const { rows } = await db.query(`SELECT count(*)::int AS n FROM "session" WHERE sess->>'userId' IS NOT NULL`);
+  assert.equal(rows[0].n, 0);
+});
+
 // --- Divers ---
+
+test('un caractère nul ou un formulaire trop gros donne un refus, pas une panne', async () => {
+  const nul = await signUp(browser(), { firstName: 'Pa\0ul' });
+  assert.equal(nul.status, 400);
+  const big = await signUp(browser(), { firstName: 'a'.repeat(20000) });
+  assert.equal(big.status, 413);
+});
+
 
 test('un formulaire sans jeton anti-CSRF est refusé', async () => {
   await signUp(browser());

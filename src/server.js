@@ -1,6 +1,7 @@
 const config = require('./config');
 const db = require('./db');
 const app = require('./app');
+const passwords = require('./services/passwords');
 
 async function start() {
   // On vérifie tout de suite que la base répond et que les tables existent,
@@ -12,6 +13,9 @@ async function start() {
     console.error('Vérifiez DATABASE_URL dans le fichier .env, puis lancez « npm run db:init ».');
     process.exit(1);
   }
+
+  // Empreinte factice prête avant la première connexion : même durée de réponse dès le départ (Q7).
+  await passwords.dummyHash();
 
   const server = app.listen(config.port, () => {
     console.log(`Cyclo’Fix est lancé : http://localhost:${config.port}`);
