@@ -129,6 +129,7 @@ module.exports = {
             'Pas de code valable pour cet email (aucun compte, aucun code demandé, code expiré ou déjà utilisé)',
             'Aucun code valable pour cet email. Le client doit d’abord cliquer sur « Mot de passe oublié » sur le site.'
           ),
+          413: erreurJson('Corps de plus de 10 ko', 'Le serveur n’a pas pu lire cette demande.'),
           429: erreurJson('Trop de demandes en 15 minutes', 'Trop de tentatives. Patientez un quart d’heure avant de réessayer.'),
         },
       },

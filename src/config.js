@@ -10,6 +10,13 @@ function required(name, minLength = 1) {
         `(${minLength} caractères au minimum). Voir le fichier .env.example.`
     );
   }
+  // Les valeurs de .env.example sont publiques : les garder laisserait tout le monde lire les codes.
+  if (value.startsWith('remplacez-moi')) {
+    throw new Error(
+      `Configuration : la variable ${name} a encore sa valeur d’exemple. ` +
+        'Lancez « npm run secret » et collez le résultat dans le fichier .env.'
+    );
+  }
   return value;
 }
 
