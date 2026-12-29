@@ -10,7 +10,7 @@ async function start() {
     await db.query('SELECT 1 FROM users LIMIT 1');
   } catch (err) {
     console.error('Impossible d’utiliser la base de données :', err.message);
-    console.error('Vérifiez DATABASE_URL dans le fichier .env, puis lancez « npm run db:init ».');
+    console.error('Vérifiez DATABASE_URL dans le fichier .env, puis lancez « bun run db:init ».');
     process.exit(1);
   }
 

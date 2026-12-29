@@ -38,7 +38,7 @@ function requireGuest(req, res, next) {
   next();
 }
 
-// N'accepte comme page de retour qu'un chemin de notre propre site.
+// N'accepte comme page de retour qu'un chemin du site.
 function safeReturnTo(value) {
   if (typeof value !== 'string') return null;
   if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return null;

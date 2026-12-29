@@ -4,12 +4,12 @@
   "description": "Espace client Cyclo'Fix : comptes clients (Express, EJS, PostgreSQL)",
   "main": "src/server.js",
   "scripts": {
-    "test": "node --test \"tests/*.test.js\"",
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
-    "db:init": "node scripts/init-db.js",
-    "db:seed": "node scripts/seed.js",
-    "secret": "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\""
+    "test": "bun test",
+    "start": "bun src/server.js",
+    "dev": "bun --watch src/server.js",
+    "db:init": "bun scripts/init-db.js",
+    "db:seed": "bun scripts/seed.js",
+    "secret": "bun -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\""
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -29,6 +29,6 @@
   },
   "private": true,
   "engines": {
-    "node": ">=20"
+    "bun": ">=1.3"
   }
 }
