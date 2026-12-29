@@ -1,5 +1,9 @@
 const { test, beforeEach, after } = require('node:test');
 const assert = require('node:assert/strict');
+const http = require('node:http');
+const path = require('node:path');
+const { once } = require('node:events');
+const { spawn, spawnSync } = require('node:child_process');
 const {
   app,
   db,
@@ -13,6 +17,8 @@ const {
   comptoirCode,
   PAUL,
 } = require('./helpers');
+
+const ROOT = path.join(__dirname, '..');
 
 beforeEach(resetDatabase);
 after(() => db.pool.end());
@@ -340,6 +346,71 @@ test('un caractère nul ou un formulaire trop gros donne un refus, pas une panne
   assert.equal(big.status, 413);
 });
 
+
+test('outil du comptoir : une demande mal formée donne un refus en JSON, pas une panne', async () => {
+  assert.equal((await comptoirCode('paul\0@example.fr')).status, 400);
+  const big = await comptoirCode('a'.repeat(20000));
+  assert.equal(big.status, 413);
+  assert.ok(big.body.erreur);
+});
+
+test('une coupure de PostgreSQL n’arrête pas le site, qui se reconnecte ensuite (Q11)', async (t) => {
+  // Le vrai serveur, dans un processus à part : s'il plante, on le voit.
+  const port = await freePort();
+  const server = spawn(process.execPath, ['src/server.js'], {
+    cwd: ROOT,
+    env: { ...process.env, PORT: String(port) },
+  });
+  t.after(() => server.kill());
+  await once(server.stdout, 'data'); // « Cyclo’Fix est lancé »
+  const url = `http://localhost:${port}/connexion`;
+  assert.equal((await fetch(url)).status, 200);
+
+  // On coupe ses connexions, comme le ferait un redémarrage de PostgreSQL.
+  await db.query(
+    `SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+     WHERE datname = current_database() AND pid <> pg_backend_pid()`
+  );
+  await new Promise((resolve) => setTimeout(resolve, 300));
+
+  assert.equal(server.exitCode, null);
+  assert.equal((await fetch(url)).status, 200);
+});
+
+async function freePort() {
+  const probe = http.createServer().listen(0);
+  await once(probe, 'listening');
+  const { port } = probe.address();
+  probe.close();
+  await once(probe, 'close');
+  return port;
+}
+
+// Lance le vrai serveur dans un processus à part et attend qu'il s'arrête.
+function startServer(env) {
+  return spawnSync(process.execPath, ['src/server.js'], {
+    cwd: ROOT,
+    env: { ...process.env, ...env },
+    encoding: 'utf8',
+    timeout: 10_000,
+  });
+}
+
+test('démarrage : refusé avec les valeurs publiques de .env.example', () => {
+  const run = startServer({ COMPTOIR_API_KEY: 'remplacez-moi-par-une-autre-valeur-aleatoire' });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /COMPTOIR_API_KEY a encore sa valeur d’exemple/);
+});
+
+test('démarrage : un port déjà pris donne une erreur claire', async () => {
+  const busy = http.createServer().listen(0);
+  await once(busy, 'listening');
+  const run = startServer({ PORT: String(busy.address().port) });
+  busy.close();
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /Impossible d’ouvrir le port/);
+  assert.ok(!run.stdout.includes('est lancé'));
+});
 
 test('un formulaire sans jeton anti-CSRF est refusé', async () => {
   await signUp(browser());

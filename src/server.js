@@ -17,7 +17,13 @@ async function start() {
   // Empreinte factice prête avant la première connexion : même durée de réponse dès le départ (Q7).
   await passwords.dummyHash();
 
-  const server = app.listen(config.port, () => {
+  const server = app.listen(config.port, (err) => {
+    // Express 5 appelle aussi cette fonction quand le port n'a pas pu être ouvert.
+    if (err) {
+      console.error(`Impossible d’ouvrir le port ${config.port} :`, err.message);
+      console.error('S’il est déjà pris, changez PORT dans le fichier .env (par exemple PORT=3001).');
+      process.exit(1);
+    }
     console.log(`Cyclo’Fix est lancé : http://localhost:${config.port}`);
     console.log(`Documentation de l’API : http://localhost:${config.port}/api-docs`);
   });

@@ -116,8 +116,9 @@ Pour arrêter l’application : `Ctrl` + `C` dans le terminal.
 | Message | Cause probable | Quoi faire |
 |---|---|---|
 | `Configuration : la variable … est absente ou trop courte` | le fichier `.env` manque ou une ligne est vide | refaire l’étape 4 |
+| `Configuration : la variable … a encore sa valeur d’exemple` | le secret ou la clé du comptoir n’a pas été remplacé dans `.env` | lancer `npm run secret` et coller le résultat |
 | `Impossible d’utiliser la base de données` | PostgreSQL est arrêté, l’adresse est fausse ou les tables manquent | vérifier `DATABASE_URL`, puis refaire l’étape 5 |
-| `EADDRINUSE` | le port 3000 est déjà pris | mettre `PORT=3001` dans `.env` |
+| `Impossible d’ouvrir le port 3000` | le port 3000 est déjà pris | mettre `PORT=3001` dans `.env` |
 
 ## 2. La configuration
 
@@ -134,6 +135,7 @@ Tout se règle dans le fichier `.env`, qui n’est jamais envoyé sur GitHub. Le
 | `TRUST_PROXY` | non | `1` si l’hébergeur place un proxy HTTPS devant l’application |
 
 Sans l’une des trois variables obligatoires, l’application refuse de démarrer et dit laquelle manque.
+Elle refuse aussi les valeurs d’exemple de `.env.example` : elles sont publiques, donc connues de tous.
 
 ## 3. Les comptes d’exemple
 
@@ -242,7 +244,8 @@ Trois tables, créées par [`sql/schema.sql`](sql/schema.sql) :
 - `session` : les connexions en cours, avec leur date de fin ;
 - `password_reset_codes` : le code en cours de chaque compte, son heure de fin et le nombre d’essais faux.
 
-Comme tout est dans PostgreSQL, un redémarrage du serveur ne déconnecte personne.
+Comme tout est dans PostgreSQL, un redémarrage du serveur ne déconnecte personne. Si c’est PostgreSQL qui
+redémarre, l’application reste lancée et se reconnecte d’elle-même.
 
 ## 8. Sécurité : ce qui est en place
 
