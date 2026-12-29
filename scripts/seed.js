@@ -19,7 +19,7 @@ async function main() {
 main()
   .catch((err) => {
     console.error('Échec de la création des comptes d’exemple :', err.message);
-    console.error('Avez-vous lancé « npm run db:init » ?');
+    console.error('Avez-vous lancé « bun run db:init » ?');
     process.exitCode = 1;
   })
   .finally(() => db.pool.end());

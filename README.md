@@ -4,7 +4,7 @@ Application web de l’atelier Cyclo’Fix (Belfort). Cette première étape cou
 créer un compte, se connecter, rester connecté deux heures, se déconnecter, changer son mot de passe
 et retrouver l’accès quand on l’a oublié, avec l’aide de Karim au comptoir.
 
-Les pages sont fabriquées par le serveur (Node.js, Express, EJS). Les comptes, les connexions en cours
+Les pages sont fabriquées par le serveur (Bun, Express, EJS). Les comptes, les connexions en cours
 et les codes « mot de passe oublié » sont rangés dans PostgreSQL.
 
 ## Sommaire
@@ -17,7 +17,7 @@ et les codes « mot de passe oublié » sont rangés dans PostgreSQL.
 6. [Comment le code est rangé](#6-comment-le-code-est-rangé)
 7. [La base de données](#7-la-base-de-données)
 8. [Sécurité : ce qui est en place](#8-sécurité--ce-qui-est-en-place)
-9. [Nos choix, quand les documents ne disaient rien](#9-nos-choix-quand-les-documents-ne-disaient-rien)
+9. [Mes choix, quand les documents ne disaient rien](#9-mes-choix-quand-les-documents-ne-disaient-rien)
 10. [Les tests](#10-les-tests)
 11. [Mise en ligne chez l’hébergeur](#11-mise-en-ligne-chez-lhébergeur)
 12. [Pour l’équipe suivante](#12-pour-léquipe-suivante)
@@ -28,14 +28,16 @@ et les codes « mot de passe oublié » sont rangés dans PostgreSQL.
 
 | Outil | Version | Où le trouver |
 |---|---|---|
-| Node.js | 20 ou plus récent (version « LTS ») | https://nodejs.org |
+| Bun | 1.3 ou plus récent | https://bun.com/docs/installation |
 | PostgreSQL | 14 ou plus récent | https://www.postgresql.org/download/ |
 | Git | n’importe laquelle | https://git-scm.com |
+
+Bun exécute l’application et installe ses bibliothèques : il n’y a besoin ni de Node.js ni de npm.
 
 Pour vérifier, ouvrez un terminal (« Terminal » sur Mac, « PowerShell » sur Windows) et tapez :
 
 ```bash
-node --version
+bun --version
 psql --version
 ```
 
@@ -55,7 +57,7 @@ cd cyclofix
 **2. Installer les bibliothèques**
 
 ```bash
-npm install
+bun install
 ```
 
 **3. Créer la base de données**
@@ -85,13 +87,13 @@ Ouvrez ensuite `.env` avec un éditeur de texte et remplissez trois lignes :
 - `DATABASE_URL` : l’adresse de la base. Sur Mac, la valeur d’exemple fonctionne en général telle quelle.
   Sur Windows, PostgreSQL demande un mot de passe à l’installation : écrivez
   `postgres://postgres:VOTRE_MOT_DE_PASSE@localhost:5432/cyclofix`.
-- `SESSION_SECRET` : tapez `npm run secret` dans le terminal et collez la longue suite de caractères obtenue.
-- `COMPTOIR_API_KEY` : relancez `npm run secret` et collez cette seconde valeur. C’est la clé de Karim.
+- `SESSION_SECRET` : tapez `bun run secret` dans le terminal et collez la longue suite de caractères obtenue.
+- `COMPTOIR_API_KEY` : relancez `bun run secret` et collez cette seconde valeur. C’est la clé de Karim.
 
 **5. Créer les tables**
 
 ```bash
-npm run db:init
+bun run db:init
 ```
 
 Réponse attendue : `Tables prêtes : users, password_reset_codes, session.`
@@ -99,13 +101,13 @@ Réponse attendue : `Tables prêtes : users, password_reset_codes, session.`
 **6. Ajouter les deux comptes d’exemple** (facultatif, pour essayer)
 
 ```bash
-npm run db:seed
+bun run db:seed
 ```
 
 **7. Lancer l’application**
 
 ```bash
-npm start
+bun start
 ```
 
 Réponse attendue : `Cyclo’Fix est lancé : http://localhost:3000`. Ouvrez cette adresse dans un navigateur.
@@ -116,7 +118,7 @@ Pour arrêter l’application : `Ctrl` + `C` dans le terminal.
 | Message | Cause probable | Quoi faire |
 |---|---|---|
 | `Configuration : la variable … est absente ou trop courte` | le fichier `.env` manque ou une ligne est vide | refaire l’étape 4 |
-| `Configuration : la variable … a encore sa valeur d’exemple` | le secret ou la clé du comptoir n’a pas été remplacé dans `.env` | lancer `npm run secret` et coller le résultat |
+| `Configuration : la variable … a encore sa valeur d’exemple` | le secret ou la clé du comptoir n’a pas été remplacé dans `.env` | lancer `bun run secret` et coller le résultat |
 | `Impossible d’utiliser la base de données` | PostgreSQL est arrêté, l’adresse est fausse ou les tables manquent | vérifier `DATABASE_URL`, puis refaire l’étape 5 |
 | `Impossible d’ouvrir le port 3000` | le port 3000 est déjà pris | mettre `PORT=3001` dans `.env` |
 
@@ -139,14 +141,14 @@ Elle refuse aussi les valeurs d’exemple de `.env.example` : elles sont publiqu
 
 ## 3. Les comptes d’exemple
 
-Créés par `npm run db:seed` :
+Créés par `bun run db:seed` :
 
 | Prénom et nom | Email | Mot de passe |
 |---|---|---|
 | Paul Martin | `paul.martin@example.fr` | `velo-de-course-2026` |
 | Julie Bernard | `julie.bernard@example.fr` | `sonnette-rouge-42` |
 
-Ces mots de passe sont publics : ne lancez pas `npm run db:seed` sur le site en ligne.
+Ces mots de passe sont publics : ne lancez pas `bun run db:seed` sur le site en ligne.
 
 ## 4. Les pages
 
@@ -229,12 +231,12 @@ Commandes utiles :
 
 | Commande | Effet |
 |---|---|
-| `npm start` | lance l’application |
-| `npm run dev` | la lance et la relance à chaque fichier modifié |
-| `npm run db:init` | crée les tables manquantes |
-| `npm run db:seed` | ajoute les comptes d’exemple |
-| `npm run secret` | fabrique une valeur aléatoire pour `.env` |
-| `npm test` | lance les tests |
+| `bun start` | lance l’application |
+| `bun run dev` | la lance et la relance à chaque fichier modifié |
+| `bun run db:init` | crée les tables manquantes |
+| `bun run db:seed` | ajoute les comptes d’exemple |
+| `bun run secret` | fabrique une valeur aléatoire pour `.env` |
+| `bun test` | lance les tests |
 
 ## 7. La base de données
 
@@ -264,7 +266,7 @@ En plus : cookie de session inaccessible à JavaScript (`HttpOnly`, `SameSite=La
 identifiant de session renouvelé à chaque connexion, jeton anti-CSRF sur tous les formulaires, en-têtes de
 sécurité posés par Helmet, requêtes SQL paramétrées, limite du nombre de tentatives par adresse IP.
 
-## 9. Nos choix, quand les documents ne disaient rien
+## 9. Mes choix, quand les documents ne disaient rien
 
 Le plus simple et le plus sûr à chaque fois.
 
@@ -298,6 +300,7 @@ Le plus simple et le plus sûr à chaque fois.
 - **Prénom et nom** : 100 caractères au plus chacun, espaces de début et de fin retirés.
 - **Date de création** affichée en toutes lettres, à l’heure de Paris (« 4 décembre 2026 »).
 - **EJS** plutôt que Handlebars : les vues restent du HTML avec un peu de JavaScript, sans autre syntaxe à apprendre.
+- **Bun** plutôt que Node.js et npm : un seul outil à installer pour lancer l’application, ses bibliothèques et ses tests.
 - **Aucun JavaScript dans le navigateur** : tout passe par des formulaires HTML.
 - **Swagger décrit aussi les pages et les formulaires**, pour l’équipe suivante. Seul l’outil du comptoir
   s’essaie depuis `/api-docs` : les formulaires demandent un jeton lié à la session du navigateur.
@@ -310,13 +313,13 @@ déconnexion, changement de mot de passe, codes, outil du comptoir) sur une base
 
 ```bash
 createdb cyclofix_test
-npm test
+bun test
 ```
 
 Si votre PostgreSQL demande un mot de passe, donnez l’adresse de la base de test :
 
 ```bash
-TEST_DATABASE_URL=postgres://postgres:VOTRE_MOT_DE_PASSE@localhost:5432/cyclofix_test npm test
+TEST_DATABASE_URL=postgres://postgres:VOTRE_MOT_DE_PASSE@localhost:5432/cyclofix_test bun test
 ```
 
 ## 11. Mise en ligne chez l’hébergeur
@@ -324,10 +327,10 @@ TEST_DATABASE_URL=postgres://postgres:VOTRE_MOT_DE_PASSE@localhost:5432/cyclofix
 - `NODE_ENV=production` et un site servi en HTTPS : le cookie de connexion n’est alors envoyé qu’en HTTPS.
 - `TRUST_PROXY=1` si l’hébergeur place un proxy devant l’application (cas habituel), sinon le cookie n’est
   pas posé et la limite de tentatives voit tout le monde sous la même adresse.
-- `DATABASE_URL` : l’adresse PostgreSQL fournie par l’hébergeur ; puis `npm run db:init` une fois.
-- Des valeurs neuves pour `SESSION_SECRET` et `COMPTOIR_API_KEY` (`npm run secret`), différentes de celles
+- `DATABASE_URL` : l’adresse PostgreSQL fournie par l’hébergeur ; puis `bun run db:init` une fois.
+- Des valeurs neuves pour `SESSION_SECRET` et `COMPTOIR_API_KEY` (`bun run secret`), différentes de celles
   des ordinateurs de test. La clé du comptoir n’est donnée qu’à Karim.
-- Pas de `npm run db:seed`.
+- Pas de `bun run db:seed`.
 
 ## 12. Pour l’équipe suivante
 
@@ -336,7 +339,7 @@ TEST_DATABASE_URL=postgres://postgres:VOTRE_MOT_DE_PASSE@localhost:5432/cyclofix
   (`src/middleware/auth.js`) réserve une page aux clients connectés ; le client est alors dans `req.user`.
 - **Formulaires** : chaque formulaire `POST` doit contenir
   `<input type="hidden" name="_csrf" value="<%= csrfToken() %>">`, sinon il est refusé.
-- **Nouvelles tables** : ajoutez-les à `sql/schema.sql` avec `CREATE TABLE IF NOT EXISTS`, puis `npm run db:init`.
+- **Nouvelles tables** : ajoutez-les à `sql/schema.sql` avec `CREATE TABLE IF NOT EXISTS`, puis `bun run db:init`.
 - **Quand les emails arriveront** : un seul endroit change. Dans `src/services/resetCodes.js`, la fonction
   `createFor` fabrique le code : il suffira de l’envoyer par email à cet endroit. Les pages, la durée de
   15 minutes et l’usage unique restent les mêmes. L’outil du comptoir (`src/routes/api.js`) pourra alors

@@ -14,7 +14,7 @@ function required(name, minLength = 1) {
   if (value.startsWith('remplacez-moi')) {
     throw new Error(
       `Configuration : la variable ${name} a encore sa valeur d’exemple. ` +
-        'Lancez « npm run secret » et collez le résultat dans le fichier .env.'
+        'Lancez « bun run secret » et collez le résultat dans le fichier .env.'
     );
   }
   return value;
@@ -35,7 +35,7 @@ module.exports = {
   // Règles métier fixées par le questionnaire.
   sessionDurationMs: 2 * 60 * 60 * 1000, // Q9 : connecté deux heures
   resetCodeDurationMs: 15 * 60 * 1000, // Q17 : code valable 15 minutes
-  resetCodeMaxAttempts: 5, // choix de l'équipe, voir le README
+  resetCodeMaxAttempts: 5, // mon choix, voir le README
   sessionCookieName: 'cyclofix.sid',
   phone: '03 84 00 00 00',
 };
